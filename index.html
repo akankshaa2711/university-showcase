@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Universities — Choose</title>
+  <style>
+    :root{
+      --brand:#0b74de;
+      --brand-dark:#004a9f;
+      --gap:12px;
+      --header-h:72px;
+    }
+
+    /* Prevent horizontal overflow */
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      height: 100%;
+    }
+
+    *{box-sizing:border-box}
+    body { font-family: system-ui, Arial, sans-serif; margin:0; padding:0; height:100vh; display:flex; flex-direction:column; }
+    header {
+      height: var(--header-h);
+      padding:12px 16px;
+      display:flex;
+      gap:var(--gap);
+      align-items:center;
+      background:var(--brand);
+      color:white;
+      flex-wrap:wrap; /* allow wrap to prevent header overflow */
+      overflow-x:hidden;
+    }
+    h1{ margin:0; font-size:18px; }
+    .spacer{ flex:1 1 0; min-width:0; } /* min-width:0 for flex shrink behavior */
+    .btn { padding:10px 16px; border-radius:8px; background:white; color:var(--brand); border:none; cursor:pointer; font-weight:600; white-space:nowrap; }
+    .btn.active { background:var(--brand-dark); color:white; }
+    .lead-form { max-width:640px; margin-left:auto; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    .lead-form input, .lead-form button { padding:8px; border-radius:6px; border:1px solid #ccc; }
+    .lead-form input[readonly]{ background:#f6f8fb; border-style:dashed; }
+    /* limit input widths to avoid header pushing horizontally */
+    .lead-form input[type="text"],
+    .lead-form input[type="email"],
+    .lead-form input[readonly] {
+      max-width: 220px;
+      min-width: 120px;
+      flex: 1 1 160px;
+    }
+    .lead-form button { flex: 0 0 auto; }
+
+    /* Layout area below header */
+    .layout { display:flex; flex-direction:column; flex:1; min-height:0; overflow-x:hidden; } /* min-height:0 to allow children to scroll properly in flex */
+    .controls { padding:12px; display:flex; gap:8px; align-items:center; border-bottom:1px solid #eee; color:#444; min-width:0; }
+
+    /* Split preview - exact 50/50 and no overflow */
+    .split-preview {
+      display:flex;
+      width:100%;
+      height: calc(100% - 0px);
+      min-height:0;
+      overflow:hidden;
+    }
+    .split-left, .split-right {
+      flex: 1 1 50%;
+      width:50%;
+      margin:0;
+      padding:0;
+      background-size:cover;
+      background-position:center;
+      background-repeat:no-repeat;
+      position:relative;
+      display:flex;
+      align-items:flex-end;
+      justify-content:center;
+      min-height:0;
+      overflow:hidden;
+    }
+    .split-caption {
+      background: rgba(255,255,255,0.92);
+      color:#111;
+      padding:10px 14px;
+      margin:18px;
+      border-radius:8px;
+      font-weight:700;
+      box-shadow:0 6px 20px rgba(0,0,0,0.08);
+      white-space:nowrap;
+    }
+
+    /* iframe container */
+    #frameWrap { display:none; flex:1; min-height:0; position:relative; overflow:hidden; }
+    iframe { width:100%; height:100%; border:0; display:block; min-height:0; }
+
+    .iframe-tools{
+      position:absolute;
+      right:12px;
+      top:12px;
+      z-index:20;
+      display:flex;
+      gap:8px;
+    }
+    .tool-btn { background:white; border-radius:8px; padding:8px 10px; border:1px solid #ddd; cursor:pointer; font-weight:600; }
+    .open-link { display:inline-block; margin:10px 12px; color:var(--brand-dark); font-weight:600; text-decoration:none; }
+
+    @media (max-width:1100px){
+      /* Reduce input sizes on smaller screens */
+      .lead-form input[type="text"],
+      .lead-form input[type="email"],
+      .lead-form input[readonly] {
+        max-width: 160px;
+        flex: 1 1 120px;
+      }
+      header { height:auto; padding:10px; }
+    }
+
+    @media (max-width:720px){
+      .split-caption{ margin:12px; font-size:14px; padding:8px 10px; }
+      .controls{ padding:8px; }
+      .split-left, .split-right { width:50%; } /* still 50/50 */
+      .lead-form { width:100%; margin-left:0; justify-content:flex-end; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 style="margin:0; font-size:18px">University Showcase</h1>
+
+    <div class="spacer"></div>
+
+    <div style="display:flex; gap:8px; min-width:0;">
+      <button id="btn-lpu" class="btn">LPU</button>
+      <button id="btn-chit" class="btn">Chitkara</button>
+    </div>
+
+    <!-- small lead capture form in header -->
+    <form id="leadForm" class="lead-form" onsubmit="return submitLead(event)">
+      <input id="lead_name" name="name" placeholder="Your name" required />
+      <input id="lead_email" name="email" placeholder="Email" required type="email" />
+      <input id="lead_univ" name="university" readonly placeholder="Select university" />
+      <button type="submit">Send</button>
+    </form>
+  </header>
+
+  <div class="layout">
+    <div class="controls">
+      <div style="min-width:0">Click a button to view that university site below.</div>
+    </div>
+
+    <!-- Default Split Preview (left image = LPU, right = Chitkara) -->
+    <div id="previewSection" class="split-preview" role="region" aria-label="University previews">
+      <div class="split-left" id="leftPreview" style="background-image:url('lpu.jpg');">
+        <div class="split-caption">Lovely Professional University (preview)</div>
+      </div>
+      <div class="split-right" id="rightPreview" style="background-image:url('chitkara.jpg');">
+        <div class="split-caption">Chitkara University (preview)</div>
+      </div>
+    </div>
+
+    <!-- Iframe Section (hidden initially) -->
+    <div id="frameWrap">
+      <div class="iframe-tools">
+        <button id="backBtn" class="tool-btn" title="Back to previews">Back</button>
+        <button id="openNewBtn" class="tool-btn" title="Open current site in new tab">Open in new tab</button>
+      </div>
+
+      <iframe id="univFrame" src="" title="University site" sandbox="allow-same-origin allow-scripts allow-forms allow-modals"></iframe>
+
+      <!-- Fallback link area shown always so user can open directly if iframe blocked -->
+      <div id="openFallback" style="display:none; position:absolute; left:12px; bottom:12px; background:rgba(255,255,255,0.9); padding:8px 12px; border-radius:8px;">
+        <span style="font-weight:600; color:#333">If the site does not load,</span>
+        <a id="openDirect" class="open-link" href="#" target="_blank" rel="noopener noreferrer">open it in a new tab</a>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // ---- CONFIG ----
+  // Replace with your Pipedream endpoint
+  const PIPEDREAM_URL = "https://eo60axks0rx4utp.m.pipedream.net";
+
+  // Local site paths (ensure these exist in your project)
+  const PATHS = {
+    lpu: './lpu/index.html',
+    chit: './chitkara/index.html'
+  };
+
+  // ---- UI ELEMENTS ----
+  const btnLpu = document.getElementById('btn-lpu');
+  const btnChit = document.getElementById('btn-chit');
+  const univFrame = document.getElementById('univFrame');
+  const leadUniv = document.getElementById('lead_univ');
+  const previewSection = document.getElementById('previewSection');
+  const frameWrap = document.getElementById('frameWrap');
+  const backBtn = document.getElementById('backBtn');
+  const openNewBtn = document.getElementById('openNewBtn');
+  const openFallback = document.getElementById('openFallback');
+  const openDirect = document.getElementById('openDirect');
+
+  // remember current loaded path for open-in-new-tab
+  let currentPath = '';
+
+  function activate(button){
+    btnLpu.classList.remove('active');
+    btnChit.classList.remove('active');
+    if(button) button.classList.add('active');
+  }
+
+  function showIframeFor(path, label){
+    activate(path === PATHS.lpu ? btnLpu : btnChit);
+    leadUniv.value = label || '';
+    currentPath = path;
+
+    // Hide preview, show iframe
+    previewSection.style.display = 'none';
+    frameWrap.style.display = 'block';
+    openFallback.style.display = 'none';
+    univFrame.src = path;
+
+    // Set fallback link to open the same path in new tab
+    openDirect.href = path;
+    // show fallback after small timeout if browser blocks load
+    const checkTimeout = setTimeout(()=> {
+      openFallback.style.display = 'block';
+    }, 1600);
+
+    function onLoad(){
+      clearTimeout(checkTimeout);
+      openFallback.style.display = 'none';
+      univFrame.removeEventListener('load', onLoad);
+    }
+    univFrame.addEventListener('load', onLoad);
+  }
+
+  btnLpu.addEventListener('click', () => showIframeFor(PATHS.lpu, 'LPU'));
+  btnChit.addEventListener('click', () => showIframeFor(PATHS.chit, 'Chitkara'));
+
+  backBtn.addEventListener('click', () => {
+    univFrame.src = 'about:blank';
+    frameWrap.style.display = 'none';
+    previewSection.style.display = 'flex';
+    activate(null);
+    leadUniv.value = '';
+    openFallback.style.display = 'none';
+    currentPath = '';
+  });
+
+  openNewBtn.addEventListener('click', () => {
+    if(currentPath) window.open(currentPath, '_blank', 'noopener');
+  });
+
+  // ---- Lead form submission (sends JSON to Pipedream) ----
+  async function submitLead(e){
+    e.preventDefault();
+    const name = document.getElementById('lead_name').value.trim();
+    const email = document.getElementById('lead_email').value.trim();
+    const university = document.getElementById('lead_univ').value || "";
+    const payload = { name, email, university, source: window.location.href, ts: new Date().toISOString() };
+
+    try {
+      const res = await fetch(PIPEDREAM_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        alert('Lead sent! Thank you.');
+        e.target.reset();
+        leadUniv.value = "";
+      } else {
+        alert('Failed to send lead. Try again.');
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Network error while sending lead.');
+    }
+    return false;
+  }
+
+  // Optional: keyboard shortcuts for convenience (L = LPU, C = Chitkara, Esc = back)
+  document.addEventListener('keydown', (ev) => {
+    if(ev.key === 'L' || ev.key === 'l') btnLpu.click();
+    if(ev.key === 'C' || ev.key === 'c') btnChit.click();
+    if(ev.key === 'Escape') backBtn.click();
+  });
+</script>
+</body>
+</html>

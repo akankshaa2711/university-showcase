@@ -1,0 +1,29 @@
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="16" height="16" fill="#F5F5F5"/>
+<g id="03 About LPU" clip-path="url(#clip0_0_1)">
+<rect width="1440" height="6741" transform="translate(-480 -3740)" fill="#FDFFF7"/>
+<g id="Frame 19415">
+<g id="History" clip-path="url(#clip1_0_1)">
+<rect width="1440" height="614" transform="translate(-480 -322)" fill="#F6F6F6"/>
+<g id="Grid">
+<line id="Line 204" x1="0.25" y1="-322" x2="0.250053" y2="893" stroke="#080708" stroke-opacity="0.1" stroke-width="0.5"/>
+</g>
+<g id="Group 424">
+<line id="Line 375" x1="-226" y1="7.5" x2="960" y2="7.5" stroke="#080708" stroke-opacity="0.2"/>
+<g id="Ellipse 70">
+<circle cx="8" cy="8" r="8" fill="#F5F4EC"/>
+<circle cx="8" cy="8" r="7" stroke="#080708" stroke-opacity="0.6" stroke-width="2"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_0_1">
+<rect width="1440" height="6741" fill="white" transform="translate(-480 -3740)"/>
+</clipPath>
+<clipPath id="clip1_0_1">
+<rect width="1440" height="614" fill="white" transform="translate(-480 -322)"/>
+</clipPath>
+</defs>
+</svg>
